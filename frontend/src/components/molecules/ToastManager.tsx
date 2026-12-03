@@ -31,7 +31,13 @@ export default function ToastManager({ toasts, remove }: Props) {
         <div
           key={t.id}
           className="toast text-bg-dark border-0 fade"
-          ref={(el) => el && toastRefs.current.set(t.id, el)}
+          ref={(el) => {
+            if (el) {
+              toastRefs.current.set(t.id, el);
+            } else {
+              toastRefs.current.delete(t.id);
+            }
+          }}
           role="alert"
           aria-live="assertive"
           aria-atomic="true"

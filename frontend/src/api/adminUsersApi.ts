@@ -7,6 +7,7 @@ export interface AdminUser {
   email: string;
   telefono?: string | null;  // puede venir null o no venir
   enabled: boolean;
+  role?: string;
 }
 
 export interface CreateAdminUserDto {
@@ -15,6 +16,7 @@ export interface CreateAdminUserDto {
   email: string;
   telefono?: string;         // opcional también al crear
   password: string;
+  role?: string;
 }
 
 export interface UpdateAdminUserDto {
@@ -24,6 +26,7 @@ export interface UpdateAdminUserDto {
   telefono?: string;
   enabled: boolean;
   password?: string; // opcional, solo si quieres cambiarla
+  role?: string;
 }
 
 export async function getAdminUsers(): Promise<AdminUser[]> {
@@ -54,6 +57,3 @@ export async function deleteAdminUser(id: number): Promise<void> {
     method: "DELETE",
   });
 }
-
-
-

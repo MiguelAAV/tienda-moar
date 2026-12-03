@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import type { Product } from '../assets/products'
 
 export type CartLine = {
@@ -25,6 +25,10 @@ function reducer(state: CartState, action: CartAction): CartState {
     case 'add': {
       const id = action.product.id
       const current = state.items[id]?.qty || 0
+      const maxStock = action.product.stock
+      if (typeof maxStock === 'number' && current >= maxStock) {
+        return state
+      }
       return {
         ...state,
         items: {
@@ -54,7 +58,16 @@ function reducer(state: CartState, action: CartAction): CartState {
       if (action.qty <= 0) {
         delete copy[action.id]
       } else if (copy[action.id]) {
-        copy[action.id] = { ...copy[action.id], qty: action.qty }
+        const maxStock = copy[action.id].product.stock
+        const boundedQty =
+          typeof maxStock === 'number' && maxStock >= 0
+            ? Math.min(action.qty, maxStock)
+            : action.qty
+        if (boundedQty <= 0) {
+          delete copy[action.id]
+        } else {
+          copy[action.id] = { ...copy[action.id], qty: boundedQty }
+        }
       }
       return { ...state, items: copy }
     }
@@ -67,7 +80,7 @@ function reducer(state: CartState, action: CartAction): CartState {
 
 type CartContextValue = {
   state: CartState
-  add: (product: Product) => void
+  add: (product: Product) => boolean
   removeOne: (id: number) => void
   removeLine: (id: number) => void
   setQty: (id: number, qty: number) => void
@@ -98,7 +111,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch { /* noop */ }
   }, [state])
 
-  const add = useCallback((product: Product) => dispatch({ type: 'add', product }), [])
+  const add = useCallback((product: Product): boolean => {
+    const current = state.items[product.id]?.qty || 0
+    if (typeof product.stock === 'number' && current >= product.stock) {
+      return false
+    }
+    dispatch({ type: 'add', product })
+    return true
+  }, [state.items])
+
   const removeOne = useCallback((id: number) => dispatch({ type: 'removeOne', id }), [])
   const removeLine = useCallback((id: number) => dispatch({ type: 'removeLine', id }), [])
   const setQty = useCallback((id: number, qty: number) => dispatch({ type: 'setQty', id, qty }), [])

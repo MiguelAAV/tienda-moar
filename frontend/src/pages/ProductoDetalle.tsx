@@ -75,8 +75,14 @@ export default function ProductoDetalle() {
           <button
             className="btn btn-primary me-2"
             onClick={() => {
-              add(producto);
-              showToast(`✅ ${producto.nombre} agregado al carrito`);
+              const ok = add(producto);
+              if (ok) {
+                showToast(`✅ ${producto.nombre} agregado al carrito`);
+              } else {
+                showToast(
+                  `⚠️ Stock máximo alcanzado (${producto.stock ?? 0}) para ${producto.nombre}`
+                );
+              }
             }}
           >
             Añadir al carrito

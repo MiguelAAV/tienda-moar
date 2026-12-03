@@ -60,11 +60,11 @@ function mapFromApi(p: ProductApi): Product {
 function mapToApi(p: Product): Omit<ProductApi, "id"> {
   let num: number = 0;
 
-  if (typeof p.precio === "string" && p.precio.trim() !== "") {
-    const raw = p.precio.replace(/\D/g, "");
-    num = Number(raw) || 0;
-  } else if (typeof p.precioNum === "number") {
+  if (typeof p.precioNum === "number" && Number.isFinite(p.precioNum)) {
     num = p.precioNum;
+  } else if (typeof p.precio === "string" && p.precio.trim() !== "") {
+    const raw = p.precio.replace(/[^0-9-]/g, "");
+    num = Number(raw) || 0;
   }
 
   return {

@@ -11,5 +11,5 @@ public class AdminUserRequest {
     private String telefono;
     private String password; // opcional al actualizar
     private Boolean enabled; // opcional al actualizar
+    private String role; // opcional: ADMIN o CLIENTE
 }
-

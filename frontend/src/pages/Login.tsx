@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import logo from "../assets/images/logo_marcas/Moar3.jpg"; // <<--- tu logo aquí
 
 export default function Login() {
@@ -9,6 +9,8 @@ export default function Login() {
   const [error, setError] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromPath = new URLSearchParams(location.search).get("from");
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,6 +50,12 @@ export default function Login() {
         <p className="text-muted text-center mb-4" style={{ fontSize: 13 }}>
           Accede con tu correo y contraseña
         </p>
+
+        {fromPath && (
+          <div id="rbac-blocked-alert" className="alert alert-warning py-2 text-center small mb-3" role="alert">
+            Acceso restringido: la ruta <strong>{fromPath}</strong> requiere permisos de administrador autorizados.
+          </div>
+        )}
 
         <form className="d-grid gap-3" onSubmit={onSubmit}>
           <input

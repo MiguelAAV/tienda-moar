@@ -26,6 +26,7 @@ export default function SuperAdminDashboard() {
     telefono: string;
     password: string; // solo se usa al crear o cambiar
     enabled: boolean;
+    role: string;
   }>({
     nombre: "",
     apellido: "",
@@ -33,6 +34,7 @@ export default function SuperAdminDashboard() {
     telefono: "",
     password: "",
     enabled: true,
+    role: "ADMIN",
   });
 
   // Cargar admins al entrar
@@ -55,9 +57,10 @@ export default function SuperAdminDashboard() {
   }, []);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value, type } = e.target;
+    const checked = e.target instanceof HTMLInputElement ? e.target.checked : false;
 
     setForm((prev) => ({
       ...prev,
@@ -74,6 +77,7 @@ export default function SuperAdminDashboard() {
       telefono: "",
       password: "",
       enabled: true,
+      role: "ADMIN",
     });
   };
 
@@ -104,11 +108,12 @@ export default function SuperAdminDashboard() {
           email: form.email,
           telefono: form.telefono,
           password: form.password,
+          role: form.role,
         };
 
         const nuevo = await createAdminUser(dto);
         setAdmins((prev) => [...prev, nuevo]);
-        setMessage("Usuario ADMIN creado correctamente.");
+        setMessage("Usuario creado correctamente.");
         resetForm();
       } else {
         // ACTUALIZAR
@@ -118,6 +123,7 @@ export default function SuperAdminDashboard() {
           email: form.email,
           telefono: form.telefono,
           enabled: form.enabled,
+          role: form.role,
         };
 
         // Solo mandamos password si el usuario escribió algo
@@ -131,7 +137,7 @@ export default function SuperAdminDashboard() {
           prev.map((a) => (a.id === editingId ? actualizado : a))
         );
 
-        setMessage("Usuario ADMIN actualizado correctamente.");
+        setMessage("Usuario actualizado correctamente.");
         resetForm();
       }
     } catch (err) {
@@ -155,6 +161,7 @@ export default function SuperAdminDashboard() {
       telefono: admin.telefono ?? "",
       password: "",
       enabled: admin.enabled,
+      role: admin.role ?? "ADMIN",
     });
     setMessage(null);
     setError(null);
@@ -254,6 +261,17 @@ export default function SuperAdminDashboard() {
             onChange={handleChange}
           />
 
+          <select
+            id="admin-role"
+            className="form-select"
+            name="role"
+            value={form.role}
+            onChange={handleChange}
+          >
+            <option value="ADMIN">Rol: ADMIN</option>
+            <option value="CLIENTE">Rol: CLIENTE</option>
+          </select>
+
           <div className="form-check">
             <input
               className="form-check-input"
@@ -305,6 +323,7 @@ export default function SuperAdminDashboard() {
                   <th>ID</th>
                   <th>Nombre</th>
                   <th>Correo</th>
+                  <th>Rol</th>
                   <th>Teléfono</th>
                   <th>Estado</th>
                   <th style={{ width: 180 }}>Acciones</th>
@@ -316,6 +335,11 @@ export default function SuperAdminDashboard() {
                     <td>{a.id}</td>
                     <td>{`${a.nombre} ${a.apellido}`}</td>
                     <td>{a.email}</td>
+                    <td>
+                      <span className={`badge ${a.role === "ADMIN" ? "bg-primary" : "bg-info text-dark"}`}>
+                        {a.role ?? "ADMIN"}
+                      </span>
+                    </td>
                     <td>{a.telefono || "-"}</td>
                     <td>
                       {a.enabled ? (

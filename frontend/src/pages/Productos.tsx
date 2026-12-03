@@ -197,10 +197,16 @@ export default function Productos() {
                         id={`btn-add-cart-${producto.id}`}
                         className="btn btn-primary btn-sm"
                         onClick={() => {
-                          add(producto);
-                          showToast(
-                            `✅ ${producto.nombre} agregado al carrito`
-                          );
+                          const ok = add(producto);
+                          if (ok) {
+                            showToast(
+                              `✅ ${producto.nombre} agregado al carrito`
+                            );
+                          } else {
+                            showToast(
+                              `⚠️ Stock máximo alcanzado (${producto.stock ?? 0}) para ${producto.nombre}`
+                            );
+                          }
                         }}
                       >
                         Añadir al carrito

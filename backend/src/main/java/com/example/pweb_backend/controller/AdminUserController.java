@@ -26,7 +26,7 @@ public class AdminUserController {
     @GetMapping
     public List<User> listAdmins() {
         return userRepository.findAll().stream()
-                .filter(u -> "ADMIN".equalsIgnoreCase(u.getRole()))
+                .filter(u -> !"SUPER_ADMIN".equalsIgnoreCase(u.getRole()))
                 .toList();
     }
 
@@ -45,12 +45,14 @@ public class AdminUserController {
             );
         }
 
+        String assignedRole = "CLIENTE".equalsIgnoreCase(req.getRole()) ? "CLIENTE" : "ADMIN";
+
         User u = new User();
         u.setNombre(req.getNombre());
         u.setApellido(req.getApellido());
         u.setEmail(req.getEmail());
         u.setTelefono(req.getTelefono());
-        u.setRole("ADMIN");
+        u.setRole(assignedRole);
         u.setEnabled(true);
         u.setPassword(encoder.encode(req.getPassword()));
 
@@ -70,7 +72,7 @@ public class AdminUserController {
 
         User u = userRepository.findById(id).orElse(null);
 
-        if (u == null || !"ADMIN".equalsIgnoreCase(u.getRole())) {
+        if (u == null || "SUPER_ADMIN".equalsIgnoreCase(u.getRole())) {
             return ResponseEntity.notFound().build();
         }
 
@@ -102,6 +104,10 @@ public class AdminUserController {
             u.setEnabled(req.getEnabled());
         }
 
+        if (req.getRole() != null && ("ADMIN".equalsIgnoreCase(req.getRole()) || "CLIENTE".equalsIgnoreCase(req.getRole()))) {
+            u.setRole(req.getRole().toUpperCase());
+        }
+
         if (req.getPassword() != null && !req.getPassword().isBlank()) {
             u.setPassword(encoder.encode(req.getPassword()));
         }
@@ -117,7 +123,7 @@ public class AdminUserController {
     ) {
         User u = userRepository.findById(id).orElse(null);
 
-        if (u == null || !"ADMIN".equalsIgnoreCase(u.getRole())) {
+        if (u == null || "SUPER_ADMIN".equalsIgnoreCase(u.getRole())) {
             return ResponseEntity.notFound().build();
         }
 
@@ -137,7 +143,7 @@ public class AdminUserController {
     public ResponseEntity<?> deleteAdmin(@PathVariable Long id) {
         User u = userRepository.findById(id).orElse(null);
 
-        if (u == null || !"ADMIN".equalsIgnoreCase(u.getRole())) {
+        if (u == null || "SUPER_ADMIN".equalsIgnoreCase(u.getRole())) {
             return ResponseEntity.notFound().build();
         }
 

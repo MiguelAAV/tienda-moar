@@ -24,6 +24,8 @@ export default function AdminDashboard() {
 
   const [form, setForm] = useState<Product>(createEmptyForm());
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
   if (!isAdmin) {
     return (
@@ -48,11 +50,12 @@ export default function AdminDashboard() {
         stock: Number(value),
       }));
     } else if (name === "precio") {
-      const cleanNum = Number(value.replace(/\D/g, "")) || 0;
+      const sanitized = value.replace(/[^0-9-]/g, "");
+      const parsed = sanitized === "" || sanitized === "-" ? undefined : Number(sanitized);
       setForm((prev) => ({
         ...prev,
         precio: value,
-        precioNum: cleanNum,
+        precioNum: parsed,
       }));
     } else if (name === "liberado") {
       setForm((prev) => ({
@@ -69,19 +72,47 @@ export default function AdminDashboard() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+    setFormSuccess(null);
+
+    const parsedPrice =
+      typeof form.precioNum === "number"
+        ? form.precioNum
+        : Number(String(form.precio || "").replace(/[^0-9-]/g, ""));
+
+    // Mitigación DEF-001: Bloquear precio <= 0 (cero o negativos) antes de persistir
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      setFormError(
+        "Precio inválido: el valor debe ser mayor a $0 CLP (no se permiten valores en cero o negativos)."
+      );
+      return;
+    }
+
+    if ((form.stock ?? 0) < 0) {
+      setFormError("Stock inválido: no puede ser negativo.");
+      return;
+    }
+
     setLoading(true);
 
     try {
+      const payload: Product = { ...form, precioNum: parsedPrice, precio: String(parsedPrice) };
       if (editing) {
-        await updateProduct(form);
+        await updateProduct(payload);
         setEditing(null);
+        setFormSuccess("Producto actualizado correctamente.");
       } else {
-        await addProduct(form);
+        await addProduct(payload);
+        setFormSuccess("Producto creado correctamente.");
       }
       setForm(createEmptyForm());
     } catch (err) {
       console.error("Error guardando producto", err);
-      alert("Ocurrió un error al guardar el producto.");
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : "Ocurrió un error al guardar el producto."
+      );
     } finally {
       setLoading(false);
     }
@@ -120,6 +151,16 @@ export default function AdminDashboard() {
 
       {/* FORMULARIO */}
       <h4>{editing ? "Editar producto" : "Agregar producto"}</h4>
+      {formError && (
+        <div id="admin-form-error" className="alert alert-danger py-2" role="alert">
+          {formError}
+        </div>
+      )}
+      {formSuccess && (
+        <div id="admin-form-success" className="alert alert-success py-2" role="alert">
+          {formSuccess}
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="row g-3 mb-4">
         <div className="col-md-4">
           <label className="form-label">Nombre</label>
