@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
+import { obtenerRutaPorRol } from "../utils/authUtils";
 import logo from "../assets/images/logo_marcas/Moar3.jpg"; // <<--- tu logo aquí
 
 export default function Login() {
@@ -26,9 +27,7 @@ export default function Login() {
       return;
     }
 
-    if (loggedUser.role === "SUPER_ADMIN") navigate("/super-admin", { replace: true });
-    else if (loggedUser.role === "ADMIN") navigate("/admin", { replace: true });
-    else navigate("/", { replace: true });
+    navigate(obtenerRutaPorRol(loggedUser.role), { replace: true });
   };
 
   return (

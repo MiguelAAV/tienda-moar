@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useCart, type CartLine } from '../context/CartContext'
 import { apiFetch } from '../api'
 import { calcularSubtotal } from '../utils/cart'
+import { evaluarCupon, type Cupon } from '../utils/coupons'
 
 const fmtCLP = (n: number) =>
   new Intl.NumberFormat('es-CL', {
@@ -9,18 +10,6 @@ const fmtCLP = (n: number) =>
     currency: 'CLP',
     maximumFractionDigits: 0,
   }).format(n)
-
-interface Cupon {
-  codigo: string
-  porcentaje: number
-  activo: boolean
-}
-
-const CUPONES_SISTEMA: Cupon[] = [
-  { codigo: 'CUPON25', porcentaje: 25, activo: true },
-  { codigo: 'CUPON50', porcentaje: 50, activo: true },
-  { codigo: 'EXPIRADO10', porcentaje: 10, activo: false },
-]
 
 // Tipos para la boleta que muestra el front
 type BoletaItem = {
@@ -82,30 +71,15 @@ export default function Carrito() {
     setCouponError(null)
     setCouponSuccess(null)
 
-    const normalizado = couponCode.trim().toUpperCase()
-    if (!normalizado) {
+    const resultado = evaluarCupon(couponCode, subtotalBruto)
+    if (!resultado.exitoso || !resultado.cupon) {
       setAppliedCoupon(null)
-      setCouponError('Debe ingresar un código de cupón.')
+      setCouponError(resultado.mensaje)
       return
     }
 
-    const found = CUPONES_SISTEMA.find((c) => c.codigo === normalizado)
-    if (!found) {
-      setAppliedCoupon(null)
-      setCouponError(`El cupón "${normalizado}" es inválido o no existe.`)
-      return
-    }
-
-    if (!found.activo) {
-      setAppliedCoupon(null)
-      setCouponError(`El cupón "${normalizado}" ha expirado.`)
-      return
-    }
-
-    setAppliedCoupon(found)
-    setCouponSuccess(
-      `Cupón ${found.codigo} aplicado correctamente (-${found.porcentaje}%).`
-    )
+    setAppliedCoupon(resultado.cupon)
+    setCouponSuccess(resultado.mensaje)
   }
 
   const handleClearCoupon = () => {

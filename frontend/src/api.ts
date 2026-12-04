@@ -1,3 +1,5 @@
+import { traducirErrorHttp } from "./utils/securityUtils";
+
 const BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
@@ -51,7 +53,7 @@ export async function apiFetch(
         throw parseErr;
       }
     }
-    throw new Error(textError || `Error HTTP ${res.status}`);
+    throw new Error(traducirErrorHttp(res.status, textError).mensajeAmigable);
   }
 
   // No content (DELETE 204, etc.)

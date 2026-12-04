@@ -1,28 +1,7 @@
 import { describe, it, expect } from 'vitest'
+import { obtenerRutaPorRol, validarCredenciales } from '../utils/authUtils'
 
-// Simulación de lógica de validación de autenticación y roles para Tienda MoAr (CP1, CP2, CP3, CP21)
-function validarCredenciales(email: string, pass: string): { valido: boolean; error?: string } {
-  if (!email || !email.trim()) return { valido: false, error: 'El email es obligatorio' }
-  if (!pass || !pass.trim()) return { valido: false, error: 'La contraseña es obligatoria' }
-  if (!email.includes('@') || !email.includes('.')) return { valido: false, error: 'Formato de email inválido' }
-  if (pass.length < 6) return { valido: false, error: 'La contraseña debe tener al menos 6 caracteres' }
-  return { valido: true }
-}
-
-function obtenerRutaPorRol(rol: string): string {
-  switch (rol.toUpperCase()) {
-    case 'SUPER_ADMIN':
-      return '/superadmin'
-    case 'ADMIN':
-      return '/admin'
-    case 'CLIENTE':
-      return '/'
-    default:
-      return '/login'
-  }
-}
-
-describe('Módulo Autenticación y Control de Acceso (CP1, CP2, CP3, CP21 - RF1, RF2)', () => {
+describe('Módulo Autenticación y Control de Acceso (CP1, CP2, CP3, CP21 - R.1, R.2)', () => {
   it('CP1: Credenciales válidas son aceptadas correctamente', () => {
     const res = validarCredenciales('cliente@tiendamoar.cl', 'password123')
     expect(res.valido).toBe(true)
@@ -47,11 +26,10 @@ describe('Módulo Autenticación y Control de Acceso (CP1, CP2, CP3, CP21 - RF1,
     expect(res.error).toBe('La contraseña debe tener al menos 6 caracteres')
   })
 
-  it('CP3 & CP21: Redirección estricta según rol asignado', () => {
-    expect(obtenerRutaPorRol('SUPER_ADMIN')).toBe('/superadmin')
+  it('CP3 & CP21: Redirección estricta según rol asignado usando ruta real del router', () => {
+    expect(obtenerRutaPorRol('SUPER_ADMIN')).toBe('/super-admin')
     expect(obtenerRutaPorRol('ADMIN')).toBe('/admin')
     expect(obtenerRutaPorRol('CLIENTE')).toBe('/')
     expect(obtenerRutaPorRol('INVITADO_DESCONOCIDO')).toBe('/login')
   })
 })
-

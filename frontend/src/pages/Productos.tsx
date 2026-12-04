@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Link, useLocation, useOutletContext } from "react-router-dom";
 import { useProducts } from "../context/ProductContext";
 import { useCart } from "../context/CartContext";
+import { sanitizarQueryBusqueda } from "../utils/securityUtils";
 
 // Contexto que viene desde MainLayout -> <Outlet context={{ showToast }}>
 type OutletCtx = { showToast: (msg: string) => void };
@@ -18,7 +19,7 @@ const norm = (s: string) =>
 export default function Productos() {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
-  const q = params.get("q") ?? "";
+  const q = sanitizarQueryBusqueda(params.get("q") ?? "").sanitizado;
   const qn = norm(q);
 
   const { add } = useCart();

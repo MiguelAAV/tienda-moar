@@ -2,62 +2,66 @@ package com.example.pweb_backend.security;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Pruebas de Autorización y Aislamiento de Roles en la API REST (CP45 - Seguridad RNF01).
- * Verifica que los roles CLIENTE no tengan acceso a endpoints de gestión de productos o usuarios.
+ * Pruebas reales de Autorización RBAC y cabeceras HTTP contra SecurityConfig.java usando MockMvc.
+ * Verifica CP21, CP45 y DEF-002 directamente sobre la cadena de filtros de Spring Security.
  */
+@SpringBootTest
+@AutoConfigureMockMvc
 class RoleAuthorizationTest {
 
-    private boolean tienePermisoAcceso(String rolUsuario, String endpoint, String metodoHttp) {
-        // Reglas de seguridad estrictas basadas en SecurityConfig.java
-        if (endpoint.startsWith("/api/admin/") || (endpoint.startsWith("/api/products") && !metodoHttp.equals("GET"))) {
-            return rolUsuario != null && (rolUsuario.equals("ADMIN") || rolUsuario.equals("SUPER_ADMIN"));
-        }
-        if (endpoint.startsWith("/api/superadmin/")) {
-            return rolUsuario != null && rolUsuario.equals("SUPER_ADMIN");
-        }
-        return true; // Endpoints públicos como GET /api/products
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    @DisplayName("CP45-A: Rol CLIENTE recibe HTTP 403 Forbidden real al intentar DELETE /api/products/1")
+    @WithMockUser(username = "cliente.moar@tienda.com", roles = "CLIENTE")
+    void testClientRole_DeniedOnProductDeletion_Returns403() throws Exception {
+        mockMvc.perform(delete("/api/products/1"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    @DisplayName("CP45-A: Usuario con rol CLIENTE es denegado (HTTP 403) al intentar borrar productos")
-    void testClientRole_DeniedOnProductDeletion() {
-        String rol = "CLIENTE";
-        String endpoint = "/api/products/1";
-        String metodo = "DELETE";
-
-        boolean autorizado = tienePermisoAcceso(rol, endpoint, metodo);
-
-        assertFalse(autorizado, "Un usuario CLIENTE jamás debe tener permisos de DELETE sobre productos.");
+    @DisplayName("CP45-B: Rol ADMIN recibe HTTP 403 Forbidden real al consultar /api/admin/users (solo SUPER_ADMIN)")
+    @WithMockUser(username = "admin@moar.cl", roles = "ADMIN")
+    void testAdminRole_DeniedOnAdminUsers_Returns403() throws Exception {
+        mockMvc.perform(get("/api/admin/users"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    @DisplayName("CP45-B: Usuario con rol ADMIN es autorizado para gestionar productos")
-    void testAdminRole_AllowedOnProductModification() {
-        String rol = "ADMIN";
-        String endpoint = "/api/products";
-        String metodo = "POST";
-
-        boolean autorizado = tienePermisoAcceso(rol, endpoint, metodo);
-
-        assertTrue(autorizado, "Un usuario ADMIN debe tener permisos para crear y modificar productos.");
+    @DisplayName("CP45-C: Rol SUPER_ADMIN accede correctamente a /api/admin/users con HTTP 200")
+    @WithMockUser(username = "superadmin@tienda.com", roles = "SUPER_ADMIN")
+    void testSuperAdminRole_AllowedOnAdminUsers_Returns200() throws Exception {
+        mockMvc.perform(get("/api/admin/users"))
+                .andExpect(status().isOk());
     }
 
     @Test
-    @DisplayName("CP45-C: Usuario con rol ADMIN es denegado al intentar acceder al panel de SuperAdmin")
-    void testAdminRole_DeniedOnSuperAdminEndpoint() {
-        String rol = "ADMIN";
-        String endpoint = "/api/superadmin/users";
-        String metodo = "GET";
+    @DisplayName("CP21 / DEF-002: GET /api/products público responde HTTP 200 con cabeceras CSP, DENY y nosniff")
+    void testPublicProducts_HasSecurityHeaders_AndAnonymousPostBlocked() throws Exception {
+        mockMvc.perform(get("/api/products"))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("Content-Security-Policy"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
 
-        boolean autorizado = tienePermisoAcceso(rol, endpoint, metodo);
-
-        assertFalse(autorizado, "Un ADMIN común no puede acceder a endpoints reservados exclusivamente para SUPER_ADMIN.");
+        mockMvc.perform(post("/api/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Intento\",\"precio\":1000,\"stock\":1}"))
+                .andExpect(status().isForbidden());
     }
 }
-

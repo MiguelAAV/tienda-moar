@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import type { Product } from '../assets/products'
+import { deserializarCarrito, serializarCarrito, validarIncrementoStock } from '../utils/cartStock'
 
 export type CartLine = {
   product: Product
@@ -98,7 +99,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     // hidratar desde localStorage
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
-      return raw ? (JSON.parse(raw) as CartState) : initialState
+      return deserializarCarrito<CartState>(raw, initialState)
     } catch {
       return initialState
     }
@@ -107,13 +108,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // persistir
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+      localStorage.setItem(STORAGE_KEY, serializarCarrito(state))
     } catch { /* noop */ }
   }, [state])
 
   const add = useCallback((product: Product): boolean => {
     const current = state.items[product.id]?.qty || 0
-    if (typeof product.stock === 'number' && current >= product.stock) {
+    const check = validarIncrementoStock(current, product.stock, 1, product.nombre)
+    if (!check.permitido) {
       return false
     }
     dispatch({ type: 'add', product })
