@@ -232,7 +232,7 @@ export default function RegistroCliente() {
           onChange={handleChange}
         />
 
-        <button className="btn btn-primary" disabled={loading}>
+        <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? "Registrando..." : "Registrarse"}
         </button>
       </form>

@@ -163,8 +163,9 @@ export default function AdminDashboard() {
       )}
       <form onSubmit={handleSubmit} className="row g-3 mb-4">
         <div className="col-md-4">
-          <label className="form-label">Nombre</label>
+          <label className="form-label" htmlFor="producto-nombre">Nombre</label>
           <input
+            id="producto-nombre"
             name="nombre"
             type="text"
             className="form-control"
@@ -175,8 +176,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className="col-md-3">
-          <label className="form-label">Marca</label>
+          <label className="form-label" htmlFor="producto-marca">Marca</label>
           <select
+            id="producto-marca"
             name="brand"
             className="form-select"
             value={form.brand}
@@ -189,8 +191,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className="col-md-3">
-          <label className="form-label">Precio</label>
+          <label className="form-label" htmlFor="producto-precio">Precio</label>
           <input
+            id="producto-precio"
             name="precio"
             type="text"
             className="form-control"
@@ -202,8 +205,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className="col-md-2">
-          <label className="form-label">Stock</label>
+          <label className="form-label" htmlFor="producto-stock">Stock</label>
           <input
+            id="producto-stock"
             name="stock"
             type="number"
             min={0}
@@ -215,8 +219,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className="col-md-3">
-          <label className="form-label">Estado del equipo</label>
+          <label className="form-label" htmlFor="producto-estado">Estado del equipo</label>
           <select
+            id="producto-estado"
             name="liberado"
             className="form-select"
             value={form.liberado ?? "LIBERADO"}
@@ -228,8 +233,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className="col-md-12">
-          <label className="form-label">Descripción</label>
+          <label className="form-label" htmlFor="producto-descripcion">Descripción</label>
           <textarea
+            id="producto-descripcion"
             name="descripcion"
             className="form-control"
             value={form.descripcion}
@@ -239,10 +245,11 @@ export default function AdminDashboard() {
         </div>
 
         <div className="col-md-12">
-          <label className="form-label">
+          <label className="form-label" htmlFor="producto-imagen">
             URL de imagen (se guardará en la base de datos)
           </label>
           <input
+            id="producto-imagen"
             name="imagen"
             type="text"
             className="form-control"
@@ -254,7 +261,7 @@ export default function AdminDashboard() {
         </div>
 
         <div className="col-md-12">
-          <button className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn btn-primary" disabled={loading}>
             {editing ? "Guardar cambios" : "Agregar producto"}
           </button>
           {editing && (

@@ -80,7 +80,7 @@ export default function Login() {
             </div>
           )}
 
-          <button id="login-submit-btn" className="btn btn-primary mt-2">Ingresar</button>
+          <button id="login-submit-btn" type="submit" className="btn btn-primary mt-2">Ingresar</button>
         </form>
       </div>
     </div>

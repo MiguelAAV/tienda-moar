@@ -96,7 +96,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    load();
+    void load();
   }, []);
 
   // Crear producto (admin)

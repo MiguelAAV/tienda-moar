@@ -53,7 +53,7 @@ export default function SuperAdminDashboard() {
       }
     };
 
-    load();
+    void load();
   }, []);
 
   const handleChange = (

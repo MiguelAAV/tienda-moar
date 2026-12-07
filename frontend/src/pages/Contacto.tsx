@@ -100,8 +100,9 @@ export default function Contacto() {
                 <form className="d-grid gap-3 mt-3" onSubmit={handleSubmit}>
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <label className="form-label">Nombre</label>
+                      <label className="form-label" htmlFor="contacto-nombre">Nombre</label>
                       <input
+                        id="contacto-nombre"
                         type="text"
                         className="form-control"
                         placeholder="Tu nombre"
@@ -110,8 +111,9 @@ export default function Contacto() {
                     </div>
 
                     <div className="col-md-6">
-                      <label className="form-label">Correo electrónico</label>
+                      <label className="form-label" htmlFor="contacto-email">Correo electrónico</label>
                       <input
+                        id="contacto-email"
                         type="email"
                         className="form-control"
                         placeholder="tucorreo@ejemplo.cl"
@@ -121,8 +123,9 @@ export default function Contacto() {
                   </div>
 
                   <div>
-                    <label className="form-label">Asunto</label>
+                    <label className="form-label" htmlFor="contacto-asunto">Asunto</label>
                     <input
+                      id="contacto-asunto"
                       type="text"
                       className="form-control"
                       placeholder="Consulta sobre producto, compra o envío"
@@ -131,8 +134,9 @@ export default function Contacto() {
                   </div>
 
                   <div>
-                    <label className="form-label">Mensaje</label>
+                    <label className="form-label" htmlFor="contacto-mensaje">Mensaje</label>
                     <textarea
+                      id="contacto-mensaje"
                       className="form-control"
                       rows={5}
                       placeholder="Cuéntanos cómo podemos ayudarte..."

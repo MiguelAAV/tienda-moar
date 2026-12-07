@@ -30,7 +30,7 @@ export default function Productos() {
   const brands = useMemo(() => {
     const set = new Set<string>();
     products.forEach((p) => set.add(p.brand));
-    return Array.from(set).sort();
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [products]);
 
   const [brand, setBrand] = useState<string>("All");
